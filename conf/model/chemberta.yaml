@@ -1,0 +1,20 @@
+# @package _global_
+# SMILES encoder; keep the starter MLP and training loop.
+defaults:
+  - override /readout: mlp
+
+model:
+  name: chemberta
+  type: chemberta
+  checkpoint: DeepChem/ChemBERTa-77M-MLM
+  revision: ed8a5374f2024ec8da53760af91a33fb8f6a15ff
+  max_length: 512          # Includes special tokens; longer inputs raise an error.
+  freeze_encoder: false
+  encoder_lr: 1.0e-5
+  readout_lr: 1.0e-3
+
+train:
+  epochs: 20
+  batch_size: 32
+  weight_decay: 1.0e-4
+  grad_clip: 1.0

@@ -74,6 +74,8 @@ def predict(model, loader, task, mean, std):
         p = p * std + mean if task == 'regression' else p.sigmoid()
         out.append(p.float().cpu().numpy())
     values = np.concatenate(out)
+    if hasattr(model, 'fold_predictions'):
+        values = model.fold_predictions(values)
     if not np.isfinite(values).all():
         raise RuntimeError('Nonfinite predictions')
     return values
@@ -98,6 +100,8 @@ def train_torch(cfg, train, val, targets, task, data, out):
     optimizer = torch.optim.AdamW(model.param_groups(), weight_decay=cfg.train.weight_decay)
     best = float('inf')
     for epoch in range(1, cfg.train.epochs + 1):
+        if hasattr(model, 'on_epoch_start'):
+            model.on_epoch_start(epoch, optimizer)
         model.train()
         loss_sum, observed = 0., 0
         for batch in train_loader:
